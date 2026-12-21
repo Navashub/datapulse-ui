@@ -47,6 +47,18 @@ export default function App() {
     messagesEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [chat.messages.length, chat.pending]);
 
+  // While an answer streams, follow it, unless the reader has scrolled up to read
+  const lastAnswer = chat.messages.at(-1);
+  const streamedLength = lastAnswer?.role === 'assistant' ? lastAnswer.response.answer.length : 0;
+  useEffect(() => {
+    if (chat.phase !== 'streaming') return;
+    const end = messagesEnd.current;
+    const scroller = end?.closest<HTMLElement>(`.${styles.messages}`);
+    if (!end || !scroller) return;
+    const nearBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 160;
+    if (nearBottom) end.scrollIntoView({ block: 'end' });
+  }, [streamedLength, chat.phase]);
+
   const scopeLabel =
     docs.selectedDocuments.length === 0
       ? 'All documents'
@@ -125,6 +137,8 @@ export default function App() {
                     <AssistantMessage
                       key={m.id}
                       response={m.response}
+                      streaming={m.streaming && chat.phase === 'streaming'}
+                      stopped={m.stopped}
                       onOpenSource={(source, index) => setOpenSource({ source, index })}
                     />
                   ) : (
@@ -136,7 +150,7 @@ export default function App() {
                     />
                   ),
                 )}
-                {chat.pending && <Thinking />}
+                {chat.phase === 'searching' && <Thinking />}
                 <div ref={messagesEnd} />
               </div>
             )}
@@ -146,6 +160,7 @@ export default function App() {
             ref={composer}
             disabled={chat.pending}
             onSubmit={ask}
+            onStop={chat.stop}
             placeholder={
               docs.selectedDocuments.length === 1
                 ? `Ask about ${docs.selectedDocuments[0].filename}…`

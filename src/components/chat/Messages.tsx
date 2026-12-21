@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ChevronRight, CircleAlert, Copy, Check, RotateCcw, Sparkles, Zap } from 'lucide-react';
+import { ChevronRight, CircleAlert, Copy, Check, RotateCcw, Sparkles, Square, Zap } from 'lucide-react';
 import type { QueryResponse, SourceChunk } from '../../api/types';
 import { plural, shortModelName } from '../../lib/format';
 import styles from './Chat.module.css';
@@ -17,9 +17,15 @@ export function UserMessage({ text, scope }: { text: string; scope: string }) {
 
 export function AssistantMessage({
   response,
+  streaming = false,
+  stopped = false,
   onOpenSource,
 }: {
   response: QueryResponse;
+  /** Tokens are still arriving: show a caret and hold back the footer. */
+  streaming?: boolean;
+  /** The person pressed Stop: the answer is incomplete. */
+  stopped?: boolean;
   onOpenSource: (source: SourceChunk, index: number) => void;
 }) {
   const [showSources, setShowSources] = useState(false);
@@ -39,7 +45,8 @@ export function AssistantMessage({
         <Sparkles size={15} />
       </div>
       <div className={styles.assistantBody}>
-        <div className={styles.answer}>
+        <div className={`${styles.answer} ${streaming ? styles.streaming : ''}`} aria-busy={streaming}>
+          {streaming && !response.answer && <span className={styles.writing}>Writing an answer…</span>}
           <Markdown
             remarkPlugins={[remarkGfm]}
             components={{
@@ -102,15 +109,25 @@ export function AssistantMessage({
           </div>
         )}
 
-        <div className={styles.metaRow}>
-          <span>
-            <Zap size={12} /> {response.response_time_seconds.toFixed(1)}s
-          </span>
-          <span>{shortModelName(response.model_used)}</span>
-          <button onClick={copy} className={styles.metaBtn}>
-            {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? 'Copied' : 'Copy'}
-          </button>
-        </div>
+        {!streaming && (
+          <div className={styles.metaRow}>
+            {stopped ? (
+              <span className={styles.stoppedTag}>
+                <Square size={10} /> Stopped
+              </span>
+            ) : (
+              <>
+                <span>
+                  <Zap size={12} /> {response.response_time_seconds.toFixed(1)}s
+                </span>
+                <span>{shortModelName(response.model_used)}</span>
+              </>
+            )}
+            <button onClick={copy} className={styles.metaBtn}>
+              {copied ? <Check size={12} /> : <Copy size={12} />} {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -157,7 +174,8 @@ export function ErrorMessage({
   );
 }
 
-const THINKING_STEPS = ['Searching your documents…', 'Reading the most relevant passages…', 'Writing an answer…'];
+// Shown until the sources arrive; after that the answer streams in its place
+const THINKING_STEPS = ['Searching your documents…', 'Finding the most relevant passages…'];
 
 export function Thinking() {
   const [step, setStep] = useState(0);

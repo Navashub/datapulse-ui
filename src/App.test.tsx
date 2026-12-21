@@ -18,14 +18,33 @@ const answer = {
   model_used: 'openai/gpt-oss-120b',
 };
 
-function mockApi() {
+/** The answer above as the Server-Sent Events that /query/stream sends. */
+function streamOf(a: typeof answer, pieces = [a.answer.slice(0, 20), a.answer.slice(20)]) {
+  const encoder = new TextEncoder();
+  const events = [
+    { sources: a.sources, done: false },
+    ...pieces.map((token) => ({ token, done: false })),
+    { done: true, query_id: a.query_id, answer: a.answer, chunks_retrieved: 1, response_time_seconds: 1.4, model_used: a.model_used },
+  ];
+  return new Response(
+    new ReadableStream({
+      start(c) {
+        for (const e of events) c.enqueue(encoder.encode(`data: ${JSON.stringify(e)}\n\n`));
+        c.close();
+      },
+    }),
+    { headers: { 'Content-Type': 'text/event-stream' } },
+  );
+}
+
+function mockApi(stream: (signal?: AbortSignal | null) => Response | Promise<Response> = () => streamOf(answer)) {
   const calls: { url: string; body?: unknown }[] = [];
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input);
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
     if (url.endsWith('/health')) return Response.json({ status: 'ok' });
     if (url.endsWith('/documents')) return Response.json({ total: documents.length, documents });
-    if (url.endsWith('/query')) return Response.json(answer);
+    if (url.endsWith('/query/stream')) return stream(init?.signal);
     return new Response('{}', { status: 404 });
   });
   return calls;
@@ -61,7 +80,7 @@ it('lists documents and scopes questions to the selected ones', async () => {
   const bold = await screen.findByText('21 days');
   expect(bold.tagName).toBe('STRONG');
 
-  const query = calls.find((c) => c.url.endsWith('/query'));
+  const query = calls.find((c) => c.url.endsWith('/query/stream'));
   expect(query?.body).toMatchObject({ question: 'What is the leave policy?', document_ids: ['d1'] });
 
   // Sources expand on demand and open the full text in a panel
@@ -78,9 +97,64 @@ it('asks across all documents when none are selected', async () => {
   await screen.findByRole('option', { name: /glossary\.md/ });
   await user.type(screen.getByLabelText('Your question'), 'Summarise everything{Enter}');
 
-  await waitFor(() => expect(calls.some((c) => c.url.endsWith('/query'))).toBe(true));
-  const query = calls.find((c) => c.url.endsWith('/query'));
+  await waitFor(() => expect(calls.some((c) => c.url.endsWith('/query/stream'))).toBe(true));
+  const query = calls.find((c) => c.url.endsWith('/query/stream'));
   expect(query?.body).not.toHaveProperty('document_ids');
+});
+
+it('streams the answer in and lets you stop it', async () => {
+  // A stream that sends the sources and a first token, then waits until stopped
+  mockApi(
+    (signal) =>
+      new Response(
+        new ReadableStream({
+          start(c) {
+            const enc = new TextEncoder();
+            c.enqueue(enc.encode(`data: ${JSON.stringify({ sources: answer.sources, done: false })}\n\n`));
+            c.enqueue(enc.encode(`data: ${JSON.stringify({ token: 'Employees get ', done: false })}\n\n`));
+            signal?.addEventListener('abort', () => c.error(new DOMException('Aborted', 'AbortError')));
+          },
+        }),
+      ),
+  );
+  const user = userEvent.setup();
+  renderApp();
+  await screen.findByRole('option', { name: /handbook\.txt/ });
+
+  await user.type(screen.getByLabelText('Your question'), 'What is the leave policy?{Enter}');
+  expect(await screen.findByText(/Employees get/)).toBeInTheDocument();
+  // Sources are available while the answer is still being written
+  expect(screen.getByRole('button', { name: /1 source from 1 document/ })).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Stop answer' }));
+  expect(await screen.findByText('Stopped')).toBeInTheDocument();
+  expect(screen.getByText(/Employees get/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Send question' })).toBeInTheDocument();
+});
+
+it('replaces a failed stream with an error you can retry', async () => {
+  const enc = new TextEncoder();
+  mockApi(
+    () =>
+      new Response(
+        new ReadableStream({
+          start(c) {
+            c.enqueue(enc.encode(`data: ${JSON.stringify({ sources: answer.sources, done: false })}\n\n`));
+            c.enqueue(enc.encode(`data: ${JSON.stringify({ token: 'Half an ans', done: false })}\n\n`));
+            c.enqueue(enc.encode(`data: ${JSON.stringify({ error: 'The language model failed to respond.', done: true })}\n\n`));
+            c.close();
+          },
+        }),
+      ),
+  );
+  const user = userEvent.setup();
+  renderApp();
+  await screen.findByRole('option', { name: /handbook\.txt/ });
+
+  await user.type(screen.getByLabelText('Your question'), 'What is the leave policy?{Enter}');
+  expect(await screen.findByText(/failed to respond/)).toBeInTheDocument();
+  expect(screen.queryByText(/Half an ans/)).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Try again/ })).toBeInTheDocument();
 });
 
 describe('linkCitations', async () => {
