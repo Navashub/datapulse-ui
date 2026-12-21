@@ -626,7 +626,8 @@
     .primary-btn:hover { background: var(--accent-hover); }
 
     /* ── Input area ── */
-    .input-area { padding: 0.9rem 1.5rem 1rem; border-top: 1px solid var(--border); }
+    /* Extra bottom space keeps the send button clear of Netlify's fixed bottom-right badge. */
+    .input-area { padding: 0.9rem 1.5rem 3.4rem; border-top: 1px solid var(--border); }
     .input-row { display: flex; gap: 8px; align-items: flex-end; max-width: 900px; margin: 0 auto; }
 
     .input-wrap {
