@@ -22,7 +22,7 @@ const answer = {
 function streamOf(a: typeof answer, pieces = [a.answer.slice(0, 20), a.answer.slice(20)]) {
   const encoder = new TextEncoder();
   const events = [
-    { sources: a.sources, done: false },
+    { sources: a.sources, reranking_applied: true, done: false },
     ...pieces.map((token) => ({ token, done: false })),
     { done: true, query_id: a.query_id, answer: a.answer, chunks_retrieved: 1, response_time_seconds: 1.4, model_used: a.model_used },
   ];
@@ -82,6 +82,7 @@ it('lists documents and scopes questions to the selected ones', async () => {
 
   const query = calls.find((c) => c.url.endsWith('/query/stream'));
   expect(query?.body).toMatchObject({ question: 'What is the leave policy?', document_ids: ['d1'] });
+  expect(screen.getByText('Reranked')).toBeInTheDocument();
 
   // Sources expand on demand and open the full text in a panel
   await user.click(screen.getByRole('button', { name: /1 source from 1 document/ }));

@@ -83,7 +83,7 @@ export const api = {
 
 /** Events sent by POST /query/stream (see app/core/rag_pipeline.py). */
 type StreamEvent =
-  | { done: false; sources: SourceChunk[] }
+  | { done: false; sources: SourceChunk[]; reranking_applied?: boolean }
   | { done: false; token: string }
   | { done: true; error: string }
   | {
@@ -93,10 +93,11 @@ type StreamEvent =
       chunks_retrieved: number;
       response_time_seconds: number;
       model_used: string;
+      reranking_applied?: boolean;
     };
 
 export interface StreamHandlers {
-  onSources?: (sources: SourceChunk[]) => void;
+  onSources?: (sources: SourceChunk[], reranked: boolean) => void;
   onToken?: (token: string, answerSoFar: string) => void;
   signal?: AbortSignal;
 }
@@ -166,6 +167,7 @@ export async function queryStream(
     let buffer = '';
     let answer = '';
     let sources: SourceChunk[] = [];
+    let reranked = false;
 
     for (;;) {
       let chunk: ReadableStreamReadResult<Uint8Array>;
@@ -183,7 +185,8 @@ export async function queryStream(
       for (const event of parsed.events) {
         if ('sources' in event) {
           sources = event.sources;
-          onSources?.(sources);
+          reranked = event.reranking_applied ?? false;
+          onSources?.(sources, reranked);
         } else if ('token' in event) {
           answer += event.token;
           onToken?.(event.token, answer);
@@ -198,6 +201,7 @@ export async function queryStream(
             chunks_retrieved: event.chunks_retrieved,
             response_time_seconds: event.response_time_seconds,
             model_used: event.model_used,
+            reranking_applied: event.reranking_applied ?? reranked,
           };
         }
       }

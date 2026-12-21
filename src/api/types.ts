@@ -33,7 +33,10 @@ export interface SourceChunk {
   text: string;
   document_id: string;
   filename: string;
+  /** Cosine similarity to the question (1 = identical meaning). */
   score: number | null;
+  /** Cross-encoder relevance logit (higher = more relevant); absent if not reranked. */
+  rerank_score?: number | null;
 }
 
 export interface QueryResponse {
@@ -44,6 +47,8 @@ export interface QueryResponse {
   chunks_retrieved: number;
   response_time_seconds: number;
   model_used: string;
+  /** True when a cross-encoder chose and ordered the sources. */
+  reranking_applied?: boolean;
 }
 
 export interface QueryRequest {

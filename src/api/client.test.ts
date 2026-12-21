@@ -70,7 +70,7 @@ describe('queryStream', () => {
   it('reports sources and tokens as they arrive, even split mid-event', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       sseResponse([
-        `data: ${JSON.stringify({ sources: [source], done: false })}\n\n`,
+        `data: ${JSON.stringify({ sources: [source], reranking_applied: true, done: false })}\n\n`,
         'data: {"token":"Falcon ","do',
         'ne":false}\n\ndata: {"token":"launches","done":false}\n\n',
         `data: ${JSON.stringify(final)}\n\n`,
@@ -80,9 +80,9 @@ describe('queryStream', () => {
     const onSources = vi.fn();
     const result = await queryStream({ question: 'When?' }, { onSources, onToken: (_t, soFar) => tokens.push(soFar) });
 
-    expect(onSources).toHaveBeenCalledWith([source]);
+    expect(onSources).toHaveBeenCalledWith([source], true);
     expect(tokens).toEqual(['Falcon ', 'Falcon launches']);
-    expect(result).toMatchObject({ query_id: 'q9', question: 'When?', answer: final.answer, sources: [source] });
+    expect(result).toMatchObject({ query_id: 'q9', question: 'When?', answer: final.answer, sources: [source], reranking_applied: true });
   });
 
   it('turns an error event into an ApiError', async () => {

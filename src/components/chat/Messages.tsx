@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ChevronRight, CircleAlert, Copy, Check, RotateCcw, Sparkles, Square, Zap } from 'lucide-react';
+import { ChevronRight, CircleAlert, Copy, Check, ListOrdered, RotateCcw, Sparkles, Square, Zap } from 'lucide-react';
 import type { QueryResponse, SourceChunk } from '../../api/types';
 import { plural, shortModelName } from '../../lib/format';
 import styles from './Chat.module.css';
@@ -92,6 +92,14 @@ export function AssistantMessage({
               <ChevronRight size={14} className={showSources ? styles.rotated : ''} />
               {plural(response.sources.length, 'source')} from {plural(docCount, 'document')}
             </button>
+            {response.reranking_applied && (
+              <span
+                className={styles.rerankedTag}
+                title="A cross-encoder re-read the closest matches and picked the most relevant, in this order"
+              >
+                <ListOrdered size={12} /> Reranked
+              </span>
+            )}
             {showSources && (
               <div className={styles.sourceGrid}>
                 {response.sources.map((s, i) => (
