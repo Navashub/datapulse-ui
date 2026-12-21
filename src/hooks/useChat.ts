@@ -53,7 +53,7 @@ export function useChat() {
           },
           {
             signal: abort.signal,
-            onSources: (sources) => {
+            onSources: (sources, reranked) => {
               add({
                 id: answerId,
                 role: 'assistant',
@@ -66,6 +66,7 @@ export function useChat() {
                   chunks_retrieved: sources.length,
                   response_time_seconds: 0,
                   model_used: '',
+                  reranking_applied: reranked,
                 },
               });
               setPhase('streaming');

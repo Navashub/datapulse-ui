@@ -824,3 +824,17 @@
     animation: none;
   }
 }
+
+.rerankedTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  cursor: help;
+  vertical-align: middle;
+}
