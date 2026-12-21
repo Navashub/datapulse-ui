@@ -45,10 +45,38 @@ function mockApi(stream: (signal?: AbortSignal | null) => Response | Promise<Res
     if (url.endsWith('/health')) return Response.json({ status: 'ok' });
     if (url.endsWith('/documents')) return Response.json({ total: documents.length, documents });
     if (url.endsWith('/query/stream')) return stream(init?.signal);
+    if (url.endsWith('/analytics')) return Response.json(analytics);
+    if (url.includes('/queries') && init?.method === 'DELETE') return new Response(null, { status: 204 });
+    if (url.includes('/queries')) return Response.json({ total: 1, items: [pastItem] });
     return new Response('{}', { status: 404 });
   });
   return calls;
 }
+
+const analytics = {
+  documents: 4,
+  chunks: 339,
+  queries: 34,
+  queries_last_7_days: 29,
+  avg_response_time_seconds: 2.66,
+  p95_response_time_seconds: 6.87,
+  not_found_rate: 0.21,
+  reranked_rate: 1,
+  top_documents: [{ document_id: 'd1', filename: 'handbook.txt', citations: 12 }],
+  queries_per_day: ['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21'].map(
+    (date, i) => ({ date, queries: i === 6 ? 29 : i }),
+  ),
+};
+
+const pastItem = {
+  ...answer,
+  query_id: 'past-1',
+  question: 'What is the remote work policy?',
+  answer: 'Remote work is allowed on **Wednesdays and Fridays** [1].',
+  document_ids: null,
+  reranking_applied: true,
+  created_at: new Date().toISOString(),
+};
 
 const renderApp = () =>
   render(
@@ -156,6 +184,63 @@ it('replaces a failed stream with an error you can retry', async () => {
   expect(await screen.findByText(/failed to respond/)).toBeInTheDocument();
   expect(screen.queryByText(/Half an ans/)).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Try again/ })).toBeInTheDocument();
+});
+
+it('sends an anonymous client id with questions', async () => {
+  const spy = vi.spyOn(globalThis, 'fetch');
+  mockApi();
+  const user = userEvent.setup();
+  renderApp();
+  await screen.findByRole('option', { name: /handbook\.txt/ });
+  await user.type(screen.getByLabelText('Your question'), 'What is the leave policy?{Enter}');
+  await screen.findByText('21 days');
+
+  const streamCall = spy.mock.calls.find(([url]) => String(url).endsWith('/query/stream'));
+  const headers = streamCall?.[1]?.headers as Record<string, string>;
+  expect(headers['X-Client-Id']).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+  expect(localStorage.getItem('datapulse.clientId')).toBe(headers['X-Client-Id']);
+});
+
+it('shows usage analytics with a chart and a table view', async () => {
+  mockApi();
+  const user = userEvent.setup();
+  renderApp();
+  await user.click(screen.getByRole('button', { name: /Insights/ }));
+
+  expect(await screen.findByText('Questions asked')).toBeInTheDocument();
+  expect(screen.getByText('34')).toBeInTheDocument();
+  expect(screen.getByText('21%')).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: /Questions asked per day/ })).toBeInTheDocument();
+  expect(screen.getByRole('dialog')).toHaveTextContent(/handbook\.txt\s*12/);
+
+  await user.click(screen.getByRole('button', { name: /Show table/ }));
+  expect(screen.getByRole('table')).toHaveTextContent('2026-12-21');
+});
+
+it('reopens a past answer from your history', async () => {
+  const calls = mockApi();
+  const user = userEvent.setup();
+  renderApp();
+  await screen.findByRole('option', { name: /handbook\.txt/ });
+  await user.click(screen.getByRole('button', { name: 'Your past questions' }));
+
+  const item = await screen.findByRole('button', { name: /What is the remote work policy\?/ });
+  await user.click(item);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByText('Wednesdays and Fridays').tagName).toBe('STRONG');
+  expect(screen.getByRole('button', { name: 'Open source 1' })).toBeInTheDocument();
+
+  // Clearing asks first, then deletes
+  await user.click(screen.getByRole('button', { name: 'Your past questions' }));
+  await user.click(await screen.findByRole('button', { name: /Clear history/ }));
+  await user.click(screen.getByRole('button', { name: 'Delete' }));
+  expect(await screen.findByText(/No questions yet/)).toBeInTheDocument();
+  expect(calls.some((c) => c.url.includes('/queries'))).toBe(true);
+});
+
+it('previews answers as plain text', async () => {
+  const { preview } = await import('./components/insights/InsightsPanel');
+  expect(preview('Employees get **21 days**【1†L1-L3】 of leave [2].\n\n- Sick: 10')).toBe('Employees get 21 days of leave. - Sick: 10');
 });
 
 describe('linkCitations', async () => {

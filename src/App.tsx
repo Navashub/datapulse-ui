@@ -9,6 +9,7 @@ import { Welcome } from './components/chat/Welcome';
 import { AssistantMessage, ErrorMessage, Thinking, UserMessage } from './components/chat/Messages';
 import { Composer, type ComposerHandle } from './components/chat/Composer';
 import { SourcePanel } from './components/chat/SourcePanel';
+import { InsightsPanel, type InsightsTab } from './components/insights/InsightsPanel';
 import { useToast } from './components/ui/Toasts';
 import { useApiStatus } from './hooks/useApiStatus';
 import { useDocuments } from './hooks/useDocuments';
@@ -26,6 +27,8 @@ export default function App() {
   const messagesEnd = useRef<HTMLDivElement>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [openSource, setOpenSource] = useState<{ source: SourceChunk; index: number } | null>(null);
+  const [insights, setInsights] = useState<InsightsTab | null>(null);
+  const closeInsights = useCallback(() => setInsights(null), []);
 
   const { refresh, select } = docs;
   const onUploadReady = useCallback(
@@ -87,7 +90,12 @@ export default function App() {
 
   return (
     <div className={`${styles.app} ${sidebarOpen ? styles.drawerOpen : ''}`}>
-      <TopBar status={status} onRetry={() => void check()} onToggleSidebar={() => setSidebarOpen((o) => !o)} />
+      <TopBar
+        status={status}
+        onRetry={() => void check()}
+        onToggleSidebar={() => setSidebarOpen((o) => !o)}
+        onOpenInsights={() => setInsights('usage')}
+      />
 
       <div className={styles.main}>
         <aside className={styles.sidebar} aria-label="Documents">
@@ -116,6 +124,7 @@ export default function App() {
             total={docs.documents.length}
             onRemove={docs.toggle}
             onNewChat={chat.reset}
+            onShowHistory={() => setInsights('history')}
             canReset={chat.messages.length > 0}
           />
 
@@ -169,6 +178,17 @@ export default function App() {
           />
         </main>
       </div>
+
+      {insights && (
+        <InsightsPanel
+          initialTab={insights}
+          onClose={closeInsights}
+          onOpenAnswer={(item) => {
+            chat.showPast(item);
+            closeInsights();
+          }}
+        />
+      )}
 
       {openSource && (
         <SourcePanel

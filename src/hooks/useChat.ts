@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { ApiError, queryStream } from '../api/client';
-import type { QueryResponse } from '../api/types';
+import type { QueryHistoryItem, QueryResponse } from '../api/types';
 import { usePersistentState } from './usePersistentState';
 
 export type AssistantChatMessage = {
@@ -122,6 +122,30 @@ export function useChat() {
     [setMessages],
   );
 
+  /** Bring a past question and its answer back into the conversation. */
+  const showPast = useCallback(
+    (item: QueryHistoryItem) =>
+      setMessages((list) => [
+        ...list,
+        { id: crypto.randomUUID(), role: 'user', text: item.question, scope: 'From your history' },
+        {
+          id: crypto.randomUUID(),
+          role: 'assistant',
+          response: {
+            query_id: item.query_id,
+            question: item.question,
+            answer: item.answer,
+            sources: item.sources,
+            chunks_retrieved: item.chunks_retrieved,
+            response_time_seconds: item.response_time_seconds ?? 0,
+            model_used: item.model_used ?? '',
+            reranking_applied: item.reranking_applied ?? false,
+          },
+        },
+      ]),
+    [setMessages],
+  );
+
   /** Stop the answer being written; the text so far is kept. */
   const stop = useCallback(() => controller.current?.abort(), []);
 
@@ -130,5 +154,5 @@ export function useChat() {
     setMessages([]);
   }, [setMessages]);
 
-  return { messages, phase, pending: phase !== 'idle', ask, stop, reset };
+  return { messages, phase, pending: phase !== 'idle', ask, stop, reset, showPast };
 }

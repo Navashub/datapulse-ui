@@ -56,3 +56,35 @@ export interface QueryRequest {
   document_ids?: string[];
   top_k?: number;
 }
+
+export interface QueryHistoryItem {
+  query_id: string;
+  question: string;
+  answer: string;
+  sources: SourceChunk[];
+  document_ids: string[] | null;
+  chunks_retrieved: number;
+  response_time_seconds: number | null;
+  model_used: string | null;
+  reranking_applied: boolean | null;
+  created_at: string;
+}
+
+export interface QueryHistoryList {
+  total: number;
+  items: QueryHistoryItem[];
+}
+
+export interface Analytics {
+  documents: number;
+  chunks: number;
+  queries: number;
+  queries_last_7_days: number;
+  avg_response_time_seconds: number | null;
+  p95_response_time_seconds: number | null;
+  /** Share of answers where the documents had no answer, 0-1. */
+  not_found_rate: number | null;
+  reranked_rate: number | null;
+  top_documents: { document_id: string; filename: string; citations: number }[];
+  queries_per_day: { date: string; queries: number }[];
+}

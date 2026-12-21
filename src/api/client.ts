@@ -1,4 +1,12 @@
-import type { DocumentInfo, IngestJob, QueryRequest, QueryResponse, SourceChunk } from './types';
+import type {
+  Analytics,
+  DocumentInfo,
+  IngestJob,
+  QueryHistoryList,
+  QueryRequest,
+  QueryResponse,
+  SourceChunk,
+} from './types';
 
 /**
  * API base URL, in order of precedence:
@@ -14,6 +22,30 @@ export function resolveApiBase(search = typeof location !== 'undefined' ? locati
 
 export const API_BASE = resolveApiBase();
 const API = `${API_BASE}/api/v1`;
+
+const CLIENT_ID_KEY = 'datapulse.clientId';
+
+/**
+ * A random id for this browser, created once and kept in localStorage.
+ * There are no accounts yet, so it is what scopes "your history": the API
+ * only returns questions asked with the same id.
+ */
+export function clientId(): string {
+  try {
+    let id = localStorage.getItem(CLIENT_ID_KEY);
+    if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
+      id = crypto.randomUUID();
+      localStorage.setItem(CLIENT_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    // Storage blocked (private mode etc.): history won't survive, questions still work
+    return (fallbackId ??= crypto.randomUUID());
+  }
+}
+let fallbackId: string | undefined;
+
+const withClient = (headers: Record<string, string> = {}) => ({ ...headers, 'X-Client-Id': clientId() });
 
 /** An error with a message that is safe and useful to show to people. */
 export class ApiError extends Error {
@@ -76,9 +108,16 @@ export const api = {
   query: (body: QueryRequest) =>
     request<QueryResponse>(
       '/query',
-      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
+      { method: 'POST', headers: withClient({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) },
       120_000,
     ),
+
+  history: (limit = 30, offset = 0) =>
+    request<QueryHistoryList>(`/queries?limit=${limit}&offset=${offset}`, { headers: withClient() }),
+
+  clearHistory: () => request<void>('/queries', { method: 'DELETE', headers: withClient() }),
+
+  analytics: () => request<Analytics>('/analytics', {}, 60_000),
 };
 
 /** Events sent by POST /query/stream (see app/core/rag_pipeline.py). */
@@ -152,7 +191,7 @@ export async function queryStream(
     try {
       res = await fetch(`${API}/query/stream`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+        headers: withClient({ 'Content-Type': 'application/json', Accept: 'text/event-stream' }),
         body: JSON.stringify(body),
         signal: controller.signal,
       });
