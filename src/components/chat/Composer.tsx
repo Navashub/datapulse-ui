@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Square } from 'lucide-react';
 import styles from './Chat.module.css';
 
 export interface ComposerHandle {
@@ -11,11 +11,13 @@ interface Props {
   disabled: boolean;
   placeholder: string;
   onSubmit: (question: string) => void;
+  /** When set and an answer is in flight, the send button becomes Stop. */
+  onStop?: () => void;
 }
 
 const MAX_LEN = 1000;
 
-export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ disabled, placeholder, onSubmit }, ref) {
+export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ disabled, placeholder, onSubmit, onStop }, ref) {
   const [value, setValue] = useState('');
   const textarea = useRef<HTMLTextAreaElement>(null);
 
@@ -84,9 +86,15 @@ export const Composer = forwardRef<ComposerHandle, Props>(function Composer({ di
             }
           }}
         />
-        <button type="submit" className={styles.send} disabled={!canSend} aria-label="Send question">
-          <ArrowUp size={18} />
-        </button>
+        {disabled && onStop ? (
+          <button type="button" className={`${styles.send} ${styles.stop}`} onClick={onStop} aria-label="Stop answer">
+            <Square size={13} fill="currentColor" />
+          </button>
+        ) : (
+          <button type="submit" className={styles.send} disabled={!canSend} aria-label="Send question">
+            <ArrowUp size={18} />
+          </button>
+        )}
       </form>
       <div className={styles.composerHint}>
         <span>

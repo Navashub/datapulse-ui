@@ -1,4 +1,4 @@
-import type { DocumentInfo, IngestJob, QueryRequest, QueryResponse } from './types';
+import type { DocumentInfo, IngestJob, QueryRequest, QueryResponse, SourceChunk } from './types';
 
 /**
  * API base URL, in order of precedence:
@@ -80,3 +80,137 @@ export const api = {
       120_000,
     ),
 };
+
+/** Events sent by POST /query/stream (see app/core/rag_pipeline.py). */
+type StreamEvent =
+  | { done: false; sources: SourceChunk[] }
+  | { done: false; token: string }
+  | { done: true; error: string }
+  | {
+      done: true;
+      query_id: string;
+      answer: string;
+      chunks_retrieved: number;
+      response_time_seconds: number;
+      model_used: string;
+    };
+
+export interface StreamHandlers {
+  onSources?: (sources: SourceChunk[]) => void;
+  onToken?: (token: string, answerSoFar: string) => void;
+  signal?: AbortSignal;
+}
+
+/** Split a Server-Sent Events buffer into complete events and the unfinished rest. */
+export function parseSse(buffer: string): { events: StreamEvent[]; rest: string } {
+  const blocks = buffer.replace(/\r\n/g, '\n').split('\n\n');
+  const rest = blocks.pop() ?? '';
+  const events: StreamEvent[] = [];
+  for (const block of blocks) {
+    const data = block
+      .split('\n')
+      .filter((line) => line.startsWith('data:'))
+      .map((line) => line.slice(5).replace(/^ /, ''))
+      .join('\n');
+    if (data) events.push(JSON.parse(data) as StreamEvent);
+  }
+  return { events, rest };
+}
+
+/**
+ * Ask a question and receive the answer token by token.
+ *
+ * Uses fetch rather than EventSource because EventSource can only send GET
+ * requests. Resolves with the full QueryResponse once the final event
+ * arrives; rejects with an ApiError (an aborted request rejects with an
+ * AbortError so callers can tell "stopped" apart from "failed").
+ */
+export async function queryStream(
+  body: QueryRequest,
+  { onSources, onToken, signal }: StreamHandlers = {},
+  idleTimeoutMs = 90_000,
+): Promise<QueryResponse> {
+  const controller = new AbortController();
+  let timedOut = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // A timeout on silence, not on the whole answer: a long answer is fine as
+  // long as tokens keep arriving.
+  const resetTimer = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, idleTimeoutMs);
+  };
+  const onAbort = () => controller.abort();
+  signal?.addEventListener('abort', onAbort);
+  resetTimer();
+
+  try {
+    let res: Response;
+    try {
+      res = await fetch(`${API}/query/stream`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+    } catch (err) {
+      throw toStreamError(err, timedOut, signal);
+    }
+    if (!res.ok) throw new ApiError(await readDetail(res), res.status);
+    if (!res.body) throw new ApiError('Streaming is not supported in this browser.', null, 'network');
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let answer = '';
+    let sources: SourceChunk[] = [];
+
+    for (;;) {
+      let chunk: ReadableStreamReadResult<Uint8Array>;
+      try {
+        chunk = await reader.read();
+      } catch (err) {
+        throw toStreamError(err, timedOut, signal);
+      }
+      if (chunk.done) break;
+      resetTimer();
+      buffer += decoder.decode(chunk.value, { stream: true });
+      const parsed = parseSse(buffer);
+      buffer = parsed.rest;
+
+      for (const event of parsed.events) {
+        if ('sources' in event) {
+          sources = event.sources;
+          onSources?.(sources);
+        } else if ('token' in event) {
+          answer += event.token;
+          onToken?.(event.token, answer);
+        } else if ('error' in event) {
+          throw new ApiError(event.error, 500);
+        } else if (event.done) {
+          return {
+            query_id: event.query_id,
+            question: body.question,
+            answer: event.answer || answer,
+            sources,
+            chunks_retrieved: event.chunks_retrieved,
+            response_time_seconds: event.response_time_seconds,
+            model_used: event.model_used,
+          };
+        }
+      }
+    }
+    throw new ApiError('The answer was cut off before it finished.', null, 'network');
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
+
+function toStreamError(err: unknown, timedOut: boolean, signal?: AbortSignal): Error {
+  if (signal?.aborted) return err as Error; // stopped on purpose: let the caller see AbortError
+  if (timedOut) return new ApiError('The server took too long to respond.', null, 'timeout');
+  return new ApiError('Could not reach the server. Check your connection and try again.', null, 'network');
+}
