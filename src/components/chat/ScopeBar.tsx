@@ -1,4 +1,4 @@
-import { Layers, SquarePen, X } from 'lucide-react';
+import { History, Layers, SquarePen, X } from 'lucide-react';
 import type { DocumentInfo } from '../../api/types';
 import styles from './Chat.module.css';
 
@@ -7,12 +7,13 @@ interface Props {
   total: number;
   onRemove: (id: string) => void;
   onNewChat: () => void;
+  onShowHistory: () => void;
   canReset: boolean;
 }
 
 const MAX_CHIPS = 3;
 
-export function ScopeBar({ selected, total, onRemove, onNewChat, canReset }: Props) {
+export function ScopeBar({ selected, total, onRemove, onNewChat, onShowHistory, canReset }: Props) {
   return (
     <div className={styles.scopeBar}>
       <div className={styles.scope} aria-live="polite">
@@ -39,9 +40,14 @@ export function ScopeBar({ selected, total, onRemove, onNewChat, canReset }: Pro
           </>
         )}
       </div>
-      <button className={styles.ghost} onClick={onNewChat} disabled={!canReset}>
-        <SquarePen size={14} /> New chat
-      </button>
+      <div className={styles.scopeActions}>
+        <button className={styles.ghost} onClick={onShowHistory} aria-label="Your past questions">
+          <History size={14} /> <span className={styles.hideNarrow}>History</span>
+        </button>
+        <button className={styles.ghost} onClick={onNewChat} disabled={!canReset}>
+          <SquarePen size={14} /> New chat
+        </button>
+      </div>
     </div>
   );
 }

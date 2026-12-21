@@ -1,4 +1,4 @@
-import { BookOpen, Menu } from 'lucide-react';
+import { BarChart3, BookOpen, Menu } from 'lucide-react';
 import { API_BASE } from '../../api/client';
 import type { ApiStatus } from '../../hooks/useApiStatus';
 import styles from './TopBar.module.css';
@@ -14,9 +14,10 @@ interface Props {
   status: ApiStatus;
   onRetry: () => void;
   onToggleSidebar: () => void;
+  onOpenInsights: () => void;
 }
 
-export function TopBar({ status, onRetry, onToggleSidebar }: Props) {
+export function TopBar({ status, onRetry, onToggleSidebar, onOpenInsights }: Props) {
   return (
     <header className={styles.bar}>
       <div className={styles.left}>
@@ -37,6 +38,10 @@ export function TopBar({ status, onRetry, onToggleSidebar }: Props) {
           {STATUS_LABEL[status]}
         </button>
       </div>
+      <div className={styles.right}>
+      <button className={styles.insights} onClick={onOpenInsights} aria-label="Insights: usage and your questions">
+        <BarChart3 size={14} /> <span>Insights</span>
+      </button>
       <nav className={styles.links}>
         <a href={`${API_BASE}/docs`} target="_blank" rel="noopener noreferrer">
           <BookOpen size={14} /> API docs
@@ -45,6 +50,7 @@ export function TopBar({ status, onRetry, onToggleSidebar }: Props) {
           <GithubMark /> GitHub
         </a>
       </nav>
+      </div>
     </header>
   );
 }

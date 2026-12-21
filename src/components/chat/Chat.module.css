@@ -838,3 +838,14 @@
   cursor: help;
   vertical-align: middle;
 }
+
+.scopeActions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+@media (max-width: 520px) {
+  .hideNarrow {
+    display: none;
+  }
+}
