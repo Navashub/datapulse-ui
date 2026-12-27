@@ -56,8 +56,8 @@ export function DocumentList({
           : !documents.length
           ? 'Uploaded documents appear here.'
           : selected.size
-            ? `${plural(selected.size, 'document')} selected · questions search only these`
-            : 'None selected · questions search the whole library'}
+            ? `${plural(selected.size, 'document')} selected for your questions`
+            : 'None selected, so all are searched'}
       </p>
 
       {documents.length > 5 && (
@@ -136,7 +136,7 @@ function DocumentRow({
       <span className={styles.check} aria-hidden="true">
         {selected && <Check size={12} strokeWidth={3} />}
       </span>
-      <span className={`${styles.badge} ${styles[ext] ?? ''}`}>{ext}</span>
+      <span className={styles.badge}>{ext}</span>
       <span className={styles.meta}>
         <span className={styles.name} title={doc.filename}>
           {doc.filename}

@@ -1,29 +1,46 @@
-import { History, Layers, SquarePen, X } from 'lucide-react';
+import { BarChart3, History, Menu, SquarePen, X } from 'lucide-react';
 import type { DocumentInfo } from '../../api/types';
-import styles from './Chat.module.css';
+import type { ApiStatus } from '../../hooks/useApiStatus';
+import { StatusPill } from '../layout/StatusPill';
+import styles from './ScopeBar.module.css';
 
 interface Props {
   selected: DocumentInfo[];
   total: number;
+  status: ApiStatus;
+  onRetryStatus: () => void;
   onRemove: (id: string) => void;
   onNewChat: () => void;
   onShowHistory: () => void;
+  onOpenInsights: () => void;
+  onOpenLibrary: () => void;
   canReset: boolean;
 }
 
-const MAX_CHIPS = 3;
+const MAX_CHIPS = 2;
 
-export function ScopeBar({ selected, total, onRemove, onNewChat, onShowHistory, canReset }: Props) {
+/** Header of the reading area: which documents answers come from, and chat actions. */
+export function ScopeBar({
+  selected,
+  total,
+  status,
+  onRetryStatus,
+  onRemove,
+  onNewChat,
+  onShowHistory,
+  onOpenInsights,
+  onOpenLibrary,
+  canReset,
+}: Props) {
   return (
-    <div className={styles.scopeBar}>
+    <header className={styles.bar}>
+      <button className={styles.menu} onClick={onOpenLibrary} aria-label="Show documents">
+        <Menu size={20} />
+      </button>
       <div className={styles.scope} aria-live="polite">
-        <span className={styles.scopeLabel}>
-          <Layers size={14} /> Chatting with
-        </span>
+        {total > 0 && <span className={styles.label}>Asking</span>}
         {selected.length === 0 ? (
-          <span className={`${styles.chip} ${styles.chipAll}`}>
-            {total ? `All ${total} documents` : 'No documents yet'}
-          </span>
+          <span className={styles.all}>{total ? `All ${total} documents` : 'No documents yet'}</span>
         ) : (
           <>
             {selected.slice(0, MAX_CHIPS).map((d) => (
@@ -35,19 +52,27 @@ export function ScopeBar({ selected, total, onRemove, onNewChat, onShowHistory, 
               </span>
             ))}
             {selected.length > MAX_CHIPS && (
-              <span className={`${styles.chip} ${styles.chipAll}`}>+{selected.length - MAX_CHIPS} more</span>
+              <span className={styles.more}>+{selected.length - MAX_CHIPS} more</span>
             )}
           </>
         )}
       </div>
-      <div className={styles.scopeActions}>
-        <button className={styles.ghost} onClick={onShowHistory} aria-label="Your past questions">
-          <History size={14} /> <span className={styles.hideNarrow}>History</span>
+      {status !== 'online' && (
+        <div className={styles.narrowStatus}>
+          <StatusPill status={status} onRetry={onRetryStatus} />
+        </div>
+      )}
+      <div className={styles.actions}>
+        <button onClick={onOpenInsights} aria-label="Insights: usage and your questions" title="Insights">
+          <BarChart3 size={16} /> <span>Insights</span>
         </button>
-        <button className={styles.ghost} onClick={onNewChat} disabled={!canReset}>
-          <SquarePen size={14} /> New chat
+        <button onClick={onShowHistory} aria-label="Your past questions" title="History">
+          <History size={16} /> <span>History</span>
+        </button>
+        <button className={styles.newChat} onClick={onNewChat} disabled={!canReset} aria-label="New chat" title="New chat">
+          <SquarePen size={16} /> <span>New chat</span>
         </button>
       </div>
-    </div>
+    </header>
   );
 }

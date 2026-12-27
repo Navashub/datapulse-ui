@@ -1,0 +1,135 @@
+.bar {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--head-h);
+  padding: 0 20px 0 32px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.menu {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  flex-shrink: 0;
+}
+
+.scope {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+}
+.label {
+  color: var(--text-dim);
+}
+.all {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.more {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 210px;
+  padding: 3px 3px 3px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 550;
+  background: var(--bg-hover);
+}
+.chipText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: none;
+  background: none;
+  flex-shrink: 0;
+}
+.chip button:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: 13px;
+  font-weight: 520;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.actions button:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.actions button:disabled {
+  color: #a3a3a3;
+  cursor: default;
+}
+
+.narrowStatus {
+  display: none;
+}
+
+/* The bar narrows when the sources panel is docked, so measure the bar itself */
+@container (max-width: 680px) {
+  .actions span {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .bar {
+    padding: 0 10px 0 18px;
+    gap: 8px;
+  }
+  .menu {
+    display: grid;
+  }
+  .narrowStatus {
+    display: flex;
+  }
+}
+@media (max-width: 520px) {
+  .label {
+    display: none;
+  }
+}

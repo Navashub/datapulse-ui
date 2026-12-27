@@ -3,6 +3,7 @@
   flex-direction: column;
   min-height: 0;
   flex: 1;
+  border-top: 1px solid var(--border);
 }
 
 .head {
@@ -16,20 +17,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-dim);
 }
 
 .count {
-  font-size: 10.5px;
-  letter-spacing: 0;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--bg-hover);
-  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-dim);
 }
 
 .actions {
@@ -40,12 +35,13 @@
   border: none;
   background: none;
   font-size: 12px;
-  color: var(--accent-text);
+  color: var(--text-muted);
   padding: 2px 6px;
   border-radius: 6px;
 }
 .actions button:hover:not(:disabled) {
-  background: var(--accent-soft);
+  background: var(--bg-hover);
+  color: var(--text);
 }
 .actions button:disabled {
   color: var(--text-dim);
@@ -70,7 +66,7 @@
   color: var(--text-dim);
 }
 .filter:focus-within {
-  border-color: var(--accent-ring);
+  border-color: var(--text-dim);
 }
 .filter input {
   flex: 1;
@@ -104,8 +100,7 @@
   background: var(--bg-hover);
 }
 .row.selected {
-  background: var(--accent-soft);
-  border-color: rgba(124, 106, 247, 0.25);
+  background: var(--bg-hover);
 }
 
 .check {
@@ -116,7 +111,7 @@
   border-radius: 5px;
   border: 1.5px solid var(--border-strong);
   flex-shrink: 0;
-  color: white;
+  color: var(--on-accent);
   transition: all 0.12s;
 }
 .selected .check {
@@ -125,29 +120,16 @@
 }
 
 .badge {
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   text-transform: uppercase;
   width: 34px;
   text-align: center;
-  padding: 3px 0;
-  border-radius: 6px;
+  padding: 2px 0;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
   flex-shrink: 0;
-  background: var(--bg-hover);
   color: var(--text-muted);
-}
-.pdf {
-  background: rgba(248, 113, 113, 0.12);
-  color: #fca5a5;
-}
-.md {
-  background: rgba(96, 165, 250, 0.12);
-  color: #93c5fd;
-}
-.txt {
-  background: rgba(45, 212, 160, 0.1);
-  color: #6ee7b7;
 }
 
 .meta {
@@ -187,8 +169,8 @@
   opacity: 1;
 }
 .trash:hover {
-  color: var(--red);
-  background: var(--red-soft);
+  color: var(--accent-text);
+  background: var(--accent-soft);
 }
 
 .confirm {
@@ -203,8 +185,8 @@
   background: var(--bg-card);
 }
 .confirm .danger {
-  border-color: rgba(248, 113, 113, 0.4);
-  color: var(--red);
+  border-color: var(--accent-ring);
+  color: var(--accent-text);
 }
 
 .empty {
