@@ -1,0 +1,50 @@
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Root } from './Root';
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '/?api=http://localhost:8000');
+  window.scrollTo = vi.fn();
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
+    String(input).endsWith('/documents') ? Response.json({ total: 0, documents: [] }) : Response.json({ status: 'ok' }),
+  );
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  window.history.replaceState(null, '', '/');
+});
+
+it('answers sample questions and marks the clause they came from', async () => {
+  const user = userEvent.setup();
+  render(<Root />);
+  const clause = (title: RegExp) => screen.getByText(title).closest('p');
+  expect(clause(/9\. Pets/)).toHaveAttribute('data-found', 'true');
+
+  await user.click(screen.getByRole('button', { name: 'Who fixes the boiler?' }));
+  expect(screen.getByText('Found in clause 7')).toBeInTheDocument();
+  expect(clause(/7\. Repairs/)).toHaveAttribute('data-found', 'true');
+  expect(clause(/9\. Pets/)).toHaveAttribute('data-found', 'false');
+
+  await user.click(screen.getByRole('button', { name: 'Can I paint the walls?' }));
+  expect(screen.getByText(/could not find an answer/)).toBeInTheDocument();
+  expect(screen.queryByText(/Found in clause/)).not.toBeInTheDocument();
+});
+
+it('says the library is shared before anyone uploads', () => {
+  render(<Root />);
+  expect(screen.getByText(/Anyone who visits can see, question and delete/)).toBeInTheDocument();
+});
+
+it('opens the app without losing the query string, and Back returns', async () => {
+  const user = userEvent.setup();
+  render(<Root />);
+  await user.click(screen.getByRole('link', { name: 'Open the app' }));
+  expect(await screen.findByLabelText('Your question', {}, { timeout: 5000 })).toBeInTheDocument();
+  expect(window.location.pathname + window.location.search).toBe('/app?api=http://localhost:8000');
+
+  act(() => {
+    window.history.replaceState(null, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  expect(screen.getByRole('heading', { level: 1, name: /Just ask/ })).toBeInTheDocument();
+});

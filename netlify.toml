@@ -16,3 +16,9 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# /app is handled in the browser. Real files (assets, favicon) are still served first.
+[[redirects]]
+  from = "/app"
+  to = "/index.html"
+  status = 200
