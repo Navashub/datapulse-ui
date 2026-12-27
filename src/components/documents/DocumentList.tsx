@@ -32,6 +32,18 @@ export function DocumentList({
     ? documents.filter((d) => d.filename.toLowerCase().includes(filter.toLowerCase()))
     : documents;
 
+  const own = visible.filter((d) => !d.is_sample);
+  const samples = visible.filter((d) => d.is_sample);
+  const row = (doc: DocumentInfo) => (
+    <DocumentRow
+      key={doc.id}
+      doc={doc}
+      selected={selected.has(doc.id)}
+      onToggle={() => onToggle(doc.id)}
+      onDelete={doc.is_sample ? undefined : () => onDelete(doc)}
+    />
+  );
+
   return (
     <section className={styles.section} aria-labelledby="library-heading">
       <div className={styles.head}>
@@ -88,15 +100,18 @@ export function DocumentList({
           <div className={styles.empty}>No documents yet. Upload one to get started.</div>
         )}
 
-        {visible.map((doc) => (
-          <DocumentRow
-            key={doc.id}
-            doc={doc}
-            selected={selected.has(doc.id)}
-            onToggle={() => onToggle(doc.id)}
-            onDelete={() => onDelete(doc)}
-          />
-        ))}
+        {loaded && !error && !filter && samples.length > 0 && !own.length && (
+          <div className={styles.empty}>Your uploads will appear here, visible only in this browser.</div>
+        )}
+        {own.map(row)}
+        {samples.length > 0 && (
+          <div role="group" aria-labelledby="samples-heading">
+            <h3 id="samples-heading" className={styles.groupLabel}>
+              Samples for everyone
+            </h3>
+            {samples.map(row)}
+          </div>
+        )}
 
         {filter && !visible.length && <div className={styles.empty}>No documents match “{filter}”.</div>}
       </div>
@@ -113,7 +128,8 @@ function DocumentRow({
   doc: DocumentInfo;
   selected: boolean;
   onToggle: () => void;
-  onDelete: () => Promise<void>;
+  /** Left out for samples, which can't be deleted. */
+  onDelete?: () => Promise<void>;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -146,7 +162,7 @@ function DocumentRow({
         </span>
       </span>
 
-      {confirming ? (
+      {!onDelete ? null : confirming ? (
         <span className={styles.confirm} onClick={(e) => e.stopPropagation()}>
           <button
             className={styles.danger}

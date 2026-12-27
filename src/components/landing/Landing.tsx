@@ -44,7 +44,7 @@ export function Landing() {
             <a {...open} className={styles.cta}>
               Ask your own document <ArrowRight size={18} />
             </a>
-            <p className={styles.small}>Free, no sign-up. Shared demo, so please keep private files out.</p>
+            <p className={styles.small}>Free, no sign-up. Other visitors can’t see what you upload.</p>
           </div>
           <LeaseDemo />
         </main>
@@ -92,8 +92,13 @@ export function Landing() {
         <aside className={styles.notice}>
           <h3>Before you upload</h3>
           <p>
-            This is a public demo with one shared library. Anyone who visits can see, question and delete the documents
-            in it, so please don’t add anything private. To keep your files to yourself,{' '}
+            Your documents belong to this browser: other visitors can’t see them, and neither can your other devices.
+            There are no accounts, so if you clear your browsing data you lose access to them, and nobody can get it
+            back for you. Delete anything you don’t want kept.
+          </p>
+          <p>
+            To write an answer, the relevant passages are sent to Groq, the AI service behind this demo. For anything
+            confidential,{' '}
             <a href={REPO} target="_blank" rel="noopener noreferrer">
               run your own copy from GitHub
             </a>

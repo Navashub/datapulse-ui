@@ -27,8 +27,9 @@ const CLIENT_ID_KEY = 'datapulse.clientId';
 
 /**
  * A random id for this browser, created once and kept in localStorage.
- * There are no accounts yet, so it is what scopes "your history": the API
- * only returns questions asked with the same id.
+ * There are no accounts yet, so it is what makes the library and history
+ * yours: the API only returns documents and questions sent with the same id.
+ * It works like a password, so never show it or put it in a URL.
  */
 export function clientId(): string {
   try {
@@ -39,7 +40,7 @@ export function clientId(): string {
     }
     return id;
   } catch {
-    // Storage blocked (private mode etc.): history won't survive, questions still work
+    // Storage blocked (private mode etc.): the library lasts until the page is closed
     return (fallbackId ??= crypto.randomUUID());
   }
 }
@@ -75,7 +76,11 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 60_0
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
   try {
-    res = await fetch(`${API}${path}`, { ...init, signal: controller.signal });
+    res = await fetch(`${API}${path}`, {
+      ...init,
+      headers: withClient(init.headers as Record<string, string>),
+      signal: controller.signal,
+    });
   } catch (err) {
     if ((err as Error).name === 'AbortError') {
       throw new ApiError('The server took too long to respond.', null, 'timeout');
@@ -108,14 +113,14 @@ export const api = {
   query: (body: QueryRequest) =>
     request<QueryResponse>(
       '/query',
-      { method: 'POST', headers: withClient({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) },
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
       120_000,
     ),
 
   history: (limit = 30, offset = 0) =>
-    request<QueryHistoryList>(`/queries?limit=${limit}&offset=${offset}`, { headers: withClient() }),
+    request<QueryHistoryList>(`/queries?limit=${limit}&offset=${offset}`),
 
-  clearHistory: () => request<void>('/queries', { method: 'DELETE', headers: withClient() }),
+  clearHistory: () => request<void>('/queries', { method: 'DELETE' }),
 
   analytics: () => request<Analytics>('/analytics', {}, 60_000),
 };
