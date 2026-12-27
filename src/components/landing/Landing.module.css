@@ -1,0 +1,326 @@
+.page {
+  --display: 'Gabarito Variable', var(--font);
+  --gutter: clamp(20px, 5vw, 72px);
+  min-height: 100%;
+  background: var(--bg);
+  font-size: 17px;
+}
+.page h1,
+.page h2,
+.page h3 {
+  font-family: var(--display);
+  text-wrap: balance;
+}
+.page h2 {
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+.page h3 {
+  font-size: 21px;
+  font-weight: 620;
+  line-height: 1.25;
+}
+
+/* ── Opening ───────────────────────────────────────────────────────────── */
+.hero {
+  background: var(--accent);
+  color: #fff;
+}
+.hero :focus-visible {
+  outline-color: #fff;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px var(--gutter);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 650;
+}
+.navLink {
+  padding: 10px 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.heroBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  align-items: center;
+  gap: clamp(36px, 5vw, 80px);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 56px) var(--gutter) clamp(56px, 7vw, 96px);
+}
+.pitch h1 {
+  font-size: clamp(44px, 6vw, 80px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+.pitch > p {
+  max-width: 46ch;
+  margin-top: 22px;
+  font-size: clamp(17px, 1.4vw, 19px);
+  line-height: 1.55;
+}
+.pitch > .small {
+  margin-top: 16px;
+  font-size: 14px;
+  text-wrap: balance;
+}
+
+.cta,
+.ctaRed {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 30px;
+  padding: 15px 24px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0b0b0b;
+  font-size: 17px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.cta:hover {
+  background: #0b0b0b;
+  color: #fff;
+}
+.ctaRed {
+  background: var(--accent);
+  color: #fff;
+}
+.ctaRed:hover {
+  background: #0b0b0b;
+}
+.cta svg,
+.ctaRed svg {
+  transition: transform 0.15s;
+}
+.cta:hover svg,
+.ctaRed:hover svg {
+  transform: translateX(3px);
+}
+
+/* ── Sample lease: a black question card resting on a sheet of paper ───── */
+.demo {
+  color: var(--text);
+}
+.ask {
+  position: relative;
+  z-index: 1;
+  width: 88%;
+  padding: 22px 24px 24px;
+  border-radius: 22px;
+  background: #0b0b0b;
+  color: #fff;
+}
+.askLabel {
+  font-size: 14px;
+  color: #c4c4c4;
+}
+.questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.questions button {
+  padding: 8px 14px;
+  border: 1.5px solid #5c5c5c;
+  border-radius: 999px;
+  background: none;
+  font-size: 14.5px;
+  font-weight: 550;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.questions button:hover {
+  border-color: #fff;
+}
+.questions button[aria-pressed='true'] {
+  border-color: #fff;
+  background: #fff;
+  color: #0b0b0b;
+}
+.reply {
+  min-height: 4.3em;
+  margin-top: 18px;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.32;
+  animation: fade-up 0.25s ease;
+}
+.found {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font);
+  font-size: 14px;
+  color: #ff8a95;
+}
+
+.paper {
+  width: 90%;
+  margin: -26px 0 0 auto;
+  padding: 50px 30px 28px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 24px 50px rgba(60, 0, 8, 0.35);
+}
+.paperTitle {
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 650;
+}
+.clause {
+  margin-top: 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.clause strong {
+  display: block;
+  color: var(--text);
+}
+/* The passage gets marked line by line, like a pen running along it */
+.clause span {
+  padding: 2px 0;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background: linear-gradient(#ffc9cf, #ffc9cf) no-repeat 0 0 / 0% 100%;
+}
+.clause[data-found='true'] span {
+  color: var(--text);
+  background-size: 100% 100%;
+  transition: background-size 0.6s ease-out 0.15s;
+}
+
+/* ── What people bring ─────────────────────────────────────────────────── */
+.reads {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(64px, 9vw, 120px) var(--gutter);
+}
+.reads h2 {
+  max-width: 16ch;
+}
+.reads ul {
+  margin-top: clamp(28px, 4vw, 48px);
+  list-style: none;
+}
+.reads li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  align-items: baseline;
+  gap: 4px 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+}
+.reads span {
+  color: var(--text-dim);
+}
+.reads q {
+  font-family: var(--display);
+  font-size: clamp(22px, 2.6vw, 32px);
+  font-weight: 560;
+  line-height: 1.2;
+  quotes: none;
+}
+
+/* ── Trust ─────────────────────────────────────────────────────────────── */
+.trustInner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(64px, 8vw, 104px) var(--gutter);
+}
+.trust h2 {
+  max-width: 18ch;
+}
+.points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px clamp(28px, 4vw, 56px);
+  margin-top: clamp(32px, 4vw, 52px);
+}
+.points p {
+  margin-top: 8px;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+.caveat {
+  margin-top: 44px;
+  font-size: 16px;
+  color: var(--accent-text);
+}
+
+/* ── Start ─────────────────────────────────────────────────────────────── */
+.start {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(64px, 9vw, 120px) var(--gutter) 72px;
+}
+.start h2 {
+  max-width: 19ch;
+}
+.start > p {
+  margin-top: 16px;
+  color: var(--text-muted);
+}
+.notice {
+  max-width: 720px;
+  margin-top: clamp(48px, 6vw, 80px);
+  padding: 24px 28px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+}
+.notice p {
+  margin-top: 6px;
+  font-size: 16px;
+}
+.notice a {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .heroBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .ask {
+    width: 100%;
+    padding: 20px;
+  }
+  .paper {
+    width: 94%;
+    margin-right: auto;
+    padding: 46px 20px 24px;
+  }
+  .reads li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

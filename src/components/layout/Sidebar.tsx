@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { API_BASE } from '../../api/client';
 import type { ApiStatus } from '../../hooks/useApiStatus';
+import { useRouteLink } from '../../hooks/useRoute';
 import { PulseMark } from '../ui/PulseMark';
 import { StatusPill } from './StatusPill';
 import styles from './Layout.module.css';
@@ -15,15 +16,16 @@ interface Props {
 
 /** The black column: brand, then the document library, then status and links. */
 export function Sidebar({ status, onRetry, onClose, children }: Props) {
+  const home = useRouteLink('landing');
   return (
     <aside className={`on-black ${styles.sidebar}`} aria-label="Documents">
       <div className={styles.brandRow}>
-        <div className={styles.brand}>
+        <a {...home} className={styles.brand} title="Back to the home page">
           <span className={styles.logo}>
             <PulseMark size={24} />
           </span>
           DataPulse AI
-        </div>
+        </a>
         <button className={styles.closeDrawer} onClick={onClose} aria-label="Hide documents">
           <X size={18} />
         </button>
