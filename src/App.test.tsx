@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 import { ToastProvider } from './components/ui/Toasts';
@@ -88,7 +88,10 @@ const renderApp = () =>
 beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn();
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 it('lists documents and scopes questions to the selected ones', async () => {
   const calls = mockApi();
@@ -236,6 +239,37 @@ it('reopens a past answer from your history', async () => {
   await user.click(screen.getByRole('button', { name: 'Delete' }));
   expect(await screen.findByText(/No questions yet/)).toBeInTheDocument();
   expect(calls.some((c) => c.url.includes('/queries'))).toBe(true);
+});
+
+it('docks the sources beside the answer on wide screens', async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  mockApi(() =>
+    streamOf({
+      ...answer,
+      answer: 'Employees get 21 days of leave [1].',
+      sources: [...answer.sources, { ...answer.sources[0], chunk_index: 5, text: 'Unrelated passage' }],
+    }),
+  );
+  const user = userEvent.setup();
+  renderApp();
+  await screen.findByRole('option', { name: /handbook\.txt/ });
+  await user.type(screen.getByLabelText('Your question'), 'What is the leave policy?{Enter}');
+
+  const panel = await screen.findByRole('complementary', { name: 'Sources' });
+  expect(await within(panel).findByText('not cited')).toBeInTheDocument();
+  const [first] = within(panel).getAllByRole('button', { name: /handbook\.txt/ });
+  expect(first).toHaveAttribute('aria-expanded', 'false');
+
+  // A citation opens its passage in the panel, with no dialog over the answer
+  await user.click(screen.getByRole('button', { name: 'Open source 1' }));
+  expect(first).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+  // It can be hidden, and brought back from the answer
+  await user.click(within(panel).getByRole('button', { name: 'Hide sources' }));
+  expect(screen.queryByRole('complementary', { name: 'Sources' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /2 sources from 1 document/ }));
+  expect(screen.getByRole('complementary', { name: 'Sources' })).toBeInTheDocument();
 });
 
 it('previews answers as plain text', async () => {

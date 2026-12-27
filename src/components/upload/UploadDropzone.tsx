@@ -1,5 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react';
-import { CloudUpload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { ACCEPTED_EXTENSIONS } from '../../lib/format';
 import styles from './Upload.module.css';
 
@@ -27,12 +27,12 @@ export function UploadDropzone({ onFiles }: { onFiles: (files: File[]) => void }
         onDrop={onDrop}
       >
         <span className={styles.dropIcon}>
-          <CloudUpload size={20} />
+          <Upload size={20} />
         </span>
         <span className={styles.dropTitle}>
-          <strong>Click to upload</strong> or drag files here
+          <strong>Upload</strong> or drop files
         </span>
-        <span className={styles.dropHint}>.txt, .md or .pdf · up to 10 MB each</span>
+        <span className={styles.dropHint}>.txt, .md, .pdf up to 10 MB</span>
       </button>
       <input
         ref={input}

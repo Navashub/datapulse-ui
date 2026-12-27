@@ -125,9 +125,10 @@
   color: var(--text-muted);
 }
 .statValue {
-  font-size: 24px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 .statNote {
   font-size: 11.5px;
@@ -159,7 +160,7 @@
   border: none;
   background: none;
   font-size: 12px;
-  color: var(--accent-text);
+  color: var(--text-muted);
 }
 .linkBtn:hover {
   text-decoration: underline;
@@ -176,7 +177,7 @@
   overflow: visible;
 }
 .grid {
-  stroke: var(--border-strong);
+  stroke: var(--border);
   stroke-width: 1;
   shape-rendering: crispEdges;
 }
@@ -191,11 +192,11 @@
   fill: var(--text);
 }
 .bar {
-  fill: var(--accent);
+  fill: var(--text);
   transition: fill 0.12s;
 }
 .barActive {
-  fill: var(--accent-text);
+  fill: var(--accent);
 }
 .hit {
   fill: transparent;
@@ -203,7 +204,7 @@
   outline: none;
 }
 .hit:focus-visible {
-  stroke: var(--accent-ring);
+  stroke: var(--text);
   stroke-width: 2;
 }
 .tooltip {
@@ -318,8 +319,8 @@
     background 0.15s;
 }
 .historyItem:hover {
-  border-color: var(--accent-ring);
-  background: var(--bg-hover);
+  border-color: var(--text);
+  background: var(--bg-card);
 }
 .historyQ {
   font-size: 13.5px;
@@ -365,14 +366,14 @@
   border-color: var(--border-strong);
 }
 .danger {
-  color: var(--red);
-  border-color: var(--red-soft);
-  background: var(--red-soft);
+  color: var(--accent-text);
+  border-color: var(--accent-ring);
+  background: var(--accent-soft);
 }
 .error {
   margin-top: 8px;
   font-size: 12px;
-  color: var(--red);
+  color: var(--accent-text);
 }
 
 .empty {
