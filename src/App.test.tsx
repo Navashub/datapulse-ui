@@ -121,6 +121,33 @@ it('lists documents and scopes questions to the selected ones', async () => {
   expect(await screen.findByRole('dialog')).toHaveTextContent('Annual leave: 21 working days');
 });
 
+it('keeps samples separate and read-only, and identifies itself on every library call', async () => {
+  const calls: { url: string; method: string; client: string | null }[] = [];
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = String(input);
+    calls.push({ url, method: init?.method ?? 'GET', client: new Headers(init?.headers).get('X-Client-Id') });
+    if (init?.method === 'DELETE') return new Response(null, { status: 204 });
+    if (url.endsWith('/documents'))
+      return Response.json({ total: 2, documents: [documents[0], { ...documents[1], is_sample: true }] });
+    return Response.json({ status: 'ok' });
+  });
+  const user = userEvent.setup();
+  renderApp();
+
+  const samples = await screen.findByRole('group', { name: 'Samples for everyone' });
+  expect(within(samples).getByRole('option', { name: /glossary\.md/ })).toBeInTheDocument();
+  expect(within(samples).queryByRole('option', { name: /handbook\.txt/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Delete glossary.md' })).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Delete handbook.txt' }));
+  await user.click(screen.getByRole('button', { name: 'Delete' }));
+  expect(await screen.findByText(/visible only in this browser/)).toBeInTheDocument();
+
+  const library = calls.filter((c) => c.url.includes('/documents'));
+  expect(library.map((c) => c.method)).toEqual(['GET', 'DELETE']);
+  expect(new Set(library.map((c) => c.client))).toEqual(new Set([localStorage.getItem('datapulse.clientId')]));
+});
+
 it('asks across all documents when none are selected', async () => {
   const calls = mockApi();
   const user = userEvent.setup();
