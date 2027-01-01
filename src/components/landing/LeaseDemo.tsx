@@ -22,7 +22,7 @@ export function LeaseDemo() {
   return (
     <figure className={styles.demo}>
       <div className={styles.ask}>
-        <p className={styles.askLabel}>Try it on a sample lease</p>
+        <p className={styles.askLabel}>Try an example: made-up lease, scripted answers</p>
         <div className={styles.questions}>
           {QUESTIONS.map(({ q }, i) => (
             <button key={q} aria-pressed={i === picked} onClick={() => setPicked(i)}>
