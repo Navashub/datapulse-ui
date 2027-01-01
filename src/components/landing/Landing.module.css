@@ -220,9 +220,6 @@
   margin: 0 auto;
   padding: clamp(64px, 9vw, 120px) var(--gutter);
 }
-.reads h2 {
-  max-width: 16ch;
-}
 .reads ul {
   margin-top: clamp(28px, 4vw, 48px);
   list-style: none;
@@ -252,8 +249,20 @@
   margin: 0 auto;
   padding: clamp(64px, 8vw, 104px) var(--gutter);
 }
-.trust h2 {
-  max-width: 18ch;
+.shot {
+  margin-top: clamp(28px, 4vw, 48px);
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+}
+.shot figcaption {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--text-dim);
 }
 .points {
   display: grid;
@@ -269,25 +278,27 @@
 .caveat {
   margin-top: 44px;
   font-size: 16px;
-  color: var(--accent-text);
+  color: var(--text-muted);
 }
 
 /* ── Start ─────────────────────────────────────────────────────────────── */
 .start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  align-items: start;
+  gap: clamp(40px, 5vw, 80px);
   max-width: 1280px;
   margin: 0 auto;
-  padding: clamp(64px, 9vw, 120px) var(--gutter) 72px;
+  padding: clamp(64px, 9vw, 120px) var(--gutter);
 }
 .start h2 {
   max-width: 19ch;
 }
-.start > p {
+.startPitch > p {
   margin-top: 16px;
   color: var(--text-muted);
 }
 .notice {
-  max-width: 720px;
-  margin-top: clamp(48px, 6vw, 80px);
   padding: 24px 28px;
   border-radius: 18px;
   background: var(--accent-soft);
@@ -302,8 +313,44 @@
   text-underline-offset: 3px;
 }
 
+/* ── Footer ────────────────────────────────────────────────────────────── */
+.footer {
+  border-top: 1px solid var(--border);
+}
+.footerInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px var(--gutter);
+  font-size: 15px;
+  color: var(--text-muted);
+}
+.footer .brand {
+  color: var(--text);
+}
+.footer .brand svg {
+  color: var(--accent);
+}
+.footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-left: auto;
+}
+.footer a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--text);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 900px) {
-  .heroBody {
+  .heroBody,
+  .start {
     grid-template-columns: minmax(0, 1fr);
   }
   .points {
@@ -322,5 +369,8 @@
   }
   .reads li {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .footer nav {
+    margin-left: 0;
   }
 }

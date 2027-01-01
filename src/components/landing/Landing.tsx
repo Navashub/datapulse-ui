@@ -2,11 +2,14 @@ import { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { api } from '../../api/client';
 import { useRouteLink } from '../../hooks/useRoute';
+import appPhone from '../../assets/app-phone.webp';
+import appWide from '../../assets/app-wide.webp';
 import { PulseMark } from '../ui/PulseMark';
 import { LeaseDemo } from './LeaseDemo';
 import styles from './Landing.module.css';
 
-const REPO = 'https://github.com/Navashub/datapulse-ai';
+const AUTHOR = 'https://github.com/Navashub';
+const REPO = `${AUTHOR}/datapulse-ai`;
 
 const READS = [
   { doc: 'The staff handbook', q: 'How much leave can I carry over?' },
@@ -44,7 +47,7 @@ export function Landing() {
             <a {...open} className={styles.cta}>
               Ask your own document <ArrowRight size={18} />
             </a>
-            <p className={styles.small}>Free, no sign-up. Shared demo, so please keep private files out.</p>
+            <p className={styles.small}>Free, no sign-up. Other visitors can’t see what you upload.</p>
           </div>
           <LeaseDemo />
         </main>
@@ -65,6 +68,19 @@ export function Landing() {
       <section className={`on-black ${styles.trust}`}>
         <div className={styles.trustInner}>
           <h2>You don’t have to take its word for it</h2>
+          <figure className={styles.shot}>
+            <picture>
+              <source media="(max-width: 560px)" srcSet={appPhone} width={780} height={1400} />
+              <img
+                src={appWide}
+                width={2560}
+                height={1440}
+                loading="lazy"
+                alt="The DataPulse AI app answering “How much leave can I carry over?” with numbered links to its sources"
+              />
+            </picture>
+            <figcaption>The app itself, with sample documents and a sample answer.</figcaption>
+          </figure>
           <div className={styles.points}>
             <div>
               <h3>It shows you where</h3>
@@ -84,16 +100,23 @@ export function Landing() {
       </section>
 
       <section className={styles.start}>
-        <h2>Got something you’ve been avoiding?</h2>
-        <p>Bring a PDF, a text file or a Markdown file, up to 10 MB each.</p>
-        <a {...open} className={styles.ctaRed}>
-          Ask your own document <ArrowRight size={18} />
-        </a>
-        <aside className={styles.notice}>
+        <div className={styles.startPitch}>
+          <h2>Got something you’ve been avoiding?</h2>
+          <p>Bring a PDF, a text file or a Markdown file, up to 10 MB each.</p>
+          <a {...open} className={styles.ctaRed}>
+            Ask your own document <ArrowRight size={18} />
+          </a>
+        </div>
+        <aside id="privacy" className={styles.notice}>
           <h3>Before you upload</h3>
           <p>
-            This is a public demo with one shared library. Anyone who visits can see, question and delete the documents
-            in it, so please don’t add anything private. To keep your files to yourself,{' '}
+            Your documents belong to this browser: other visitors can’t see them, and neither can your other devices.
+            There are no accounts, so if you clear your browsing data you lose access to them, and nobody can get it
+            back for you. Delete anything you don’t want kept.
+          </p>
+          <p>
+            To write an answer, the relevant passages are sent to Groq, the AI service behind this demo. For anything
+            confidential,{' '}
             <a href={REPO} target="_blank" rel="noopener noreferrer">
               run your own copy from GitHub
             </a>
@@ -101,6 +124,26 @@ export function Landing() {
           </p>
         </aside>
       </section>
+
+      <footer className={styles.footer}>
+        <div className={styles.footerInner}>
+          <span className={styles.brand}>
+            <PulseMark size={26} /> DataPulse AI
+          </span>
+          <p>
+            Built by{' '}
+            <a href={AUTHOR} target="_blank" rel="noopener noreferrer">
+              Navashub
+            </a>
+          </p>
+          <nav aria-label="Footer">
+            <a href="#privacy">Privacy</a>
+            <a href={REPO} target="_blank" rel="noopener noreferrer">
+              Source on GitHub
+            </a>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }

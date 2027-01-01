@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Root } from './Root';
 
@@ -30,9 +30,20 @@ it('answers sample questions and marks the clause they came from', async () => {
   expect(screen.queryByText(/Found in clause/)).not.toBeInTheDocument();
 });
 
-it('says the library is shared before anyone uploads', () => {
+it('says who can see uploads, and that access can be lost, before anyone uploads', () => {
   render(<Root />);
-  expect(screen.getByText(/Anyone who visits can see, question and delete/)).toBeInTheDocument();
+  expect(screen.getByText(/other visitors can’t see them/)).toHaveTextContent(/clear your browsing data you lose access/);
+  expect(screen.getByText(/sent to Groq/)).toBeInTheDocument();
+});
+
+it('labels the demo as an example, shows the real app, and ends with a footer', () => {
+  render(<Root />);
+  expect(screen.getByText(/made-up lease, scripted answers/)).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: /The DataPulse AI app answering/ })).toBeInTheDocument();
+  const footer = screen.getByRole('contentinfo');
+  const privacy = within(footer).getByRole('link', { name: 'Privacy' });
+  expect(document.querySelector(privacy.getAttribute('href')!)).toHaveTextContent('Before you upload');
+  expect(within(footer).getByRole('link', { name: 'Source on GitHub' })).toBeInTheDocument();
 });
 
 it('opens the app without losing the query string, and Back returns', async () => {

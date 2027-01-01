@@ -83,6 +83,13 @@
   padding: 0 8px 16px;
 }
 
+.groupLabel {
+  padding: 16px 8px 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
 .row {
   display: flex;
   align-items: center;

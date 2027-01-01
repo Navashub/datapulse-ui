@@ -8,6 +8,8 @@ export interface DocumentInfo {
   chunk_count: number;
   vector_store: string;
   created_at: string;
+  /** Shared with every visitor and read-only. Everything else is this browser's own. */
+  is_sample?: boolean;
 }
 
 export type JobStatus = 'queued' | 'processing' | 'done' | 'failed';
